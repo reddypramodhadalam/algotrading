@@ -1,0 +1,1 @@
+"""Regime-based signal generation."""

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Regime Engine | Live Paper Trading</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <div>
+        <div class="brand-title">Regime Engine</div>
+        <div class="brand-sub">Live paper trading &middot; CoinDCX <span id="tf-brand">--</span></div>
+      </div>
+    </div>
+
+    <div class="ticker">
+      <span class="pair" id="pair">--</span>
+      <span class="price num" id="price">--</span>
+      <span class="chip num" id="chg">--</span>
+    </div>
+
+    <div class="ticker-stats">
+      <div><span class="label">24h High</span><span class="num" id="hi24">--</span></div>
+      <div><span class="label">24h Low</span><span class="num" id="lo24">--</span></div>
+      <div><span class="label">24h Volume</span><span class="num" id="vol24">--</span></div>
+    </div>
+
+    <div class="top-right">
+      <div class="mode-pill hidden" id="mode-pill" title="Order mode">--</div>
+      <div class="countdown">
+        <span class="label">Next bar</span>
+        <span class="num" id="countdown">--</span>
+        <div class="countdown-bar"><div id="countdown-fill"></div></div>
+      </div>
+      <div class="status" id="status"><span class="dot"></span><span id="status-text">Connecting</span></div>
+      <div class="clock num" id="clock">--:--:-- UTC</div>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="coins" aria-label="Portfolio and coins">
+      <div class="coin portfolio">
+        <div class="coin-top"><span class="label" id="pf-title">Portfolio</span><span class="muted num" id="pf-live">--</span></div>
+        <div class="coin-price num" id="pf-equity">--</div>
+        <div class="coin-meta num">
+          <span class="chip num" id="pf-return">--</span>
+          <span id="pf-realized">--</span>
+        </div>
+        <div class="coin-foot num"><span id="pf-open">--</span><span id="pf-trades">--</span></div>
+        <div class="coin-foot num hidden" id="pf-orders"><span id="pf-orders-mode">--</span><span id="pf-orders-pnl">--</span></div>
+      </div>
+      <div class="coin-list" id="coin-list" role="tablist"></div>
+    </section>
+
+    <section class="kpis">
+      <div class="kpi">
+        <span class="label">Coin Equity (MTM)</span>
+        <span class="value num" id="k-equity">--</span>
+        <span class="sub num" id="k-equity-sub">--</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Net Return</span>
+        <span class="value num" id="k-return">--</span>
+        <span class="sub num" id="k-return-sub">--</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Win Rate</span>
+        <span class="value num" id="k-winrate">--</span>
+        <div class="mini-bar"><div id="k-winrate-bar"></div></div>
+      </div>
+      <div class="kpi">
+        <span class="label">Profit Factor</span>
+        <span class="value num" id="k-pf">--</span>
+        <span class="sub num" id="k-pf-sub">--</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Max Drawdown</span>
+        <span class="value num" id="k-dd">--</span>
+        <span class="sub num" id="k-dd-sub">--</span>
+      </div>
+      <div class="kpi">
+        <span class="label">Trades</span>
+        <span class="value num" id="k-trades">--</span>
+        <span class="sub num" id="k-trades-sub">--</span>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="col-main">
+        <div class="card chart-card">
+          <div class="card-head">
+            <h2>Price <span class="muted"><span id="tf-chart">--</span> &middot; UTC</span></h2>
+            <div class="legend" id="legend">
+              <button class="toggle on" data-key="vwap"><i class="sw sw-vwap"></i>VWAP</button>
+              <button class="toggle on" data-key="vwapBands"><i class="sw sw-band"></i>VWAP &plusmn;1&sigma;</button>
+              <button class="toggle on" data-key="ema20"><i class="sw sw-ema20"></i>EMA 20</button>
+              <button class="toggle on" data-key="ema50"><i class="sw sw-ema50"></i>EMA 50</button>
+              <button class="toggle" data-key="bb"><i class="sw sw-bb"></i>Bollinger</button>
+              <button class="toggle on" data-key="signals"><i class="sw sw-sig"></i>Signals</button>
+            </div>
+          </div>
+          <div id="price-chart" class="chart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Equity Curve <span class="muted">paper session</span></h2>
+            <span class="muted num" id="equity-sub"></span>
+          </div>
+          <div id="equity-chart" class="chart small"></div>
+        </div>
+      </div>
+
+      <aside class="col-side">
+        <div class="card" id="position-card">
+          <div class="card-head"><h2>Position</h2><span class="badge" id="pos-badge">FLAT</span></div>
+          <div id="pos-empty" class="empty">
+            <div class="radar"><span></span></div>
+            <div>Flat &mdash; scanning every closed <span id="tf-scan">--</span> bar</div>
+            <div class="muted num" id="pos-empty-sub">--</div>
+          </div>
+          <div id="pos-body" class="hidden">
+            <div class="pnl">
+              <span class="value num" id="pos-pnl">--</span>
+              <span class="num" id="pos-pnl-pct">--</span>
+            </div>
+            <div class="range">
+              <div class="range-track"><div class="range-fill" id="pos-fill"></div><div class="range-entry" id="pos-entry-mark"></div><div class="range-now" id="pos-now"></div></div>
+              <div class="range-labels num"><span id="pos-sl-label">SL</span><span id="pos-tp-label">TP</span></div>
+            </div>
+            <dl class="rows">
+              <dt>Entry</dt><dd class="num" id="pos-entry">--</dd>
+              <dt>Live</dt><dd class="num" id="pos-live">--</dd>
+              <dt>Stop</dt><dd class="num" id="pos-stop">--</dd>
+              <dt>Target</dt><dd class="num" id="pos-tp">--</dd>
+              <dt>ATR at signal</dt><dd class="num" id="pos-atr">--</dd>
+              <dt>Held</dt><dd class="num" id="pos-held">--</dd>
+              <dt>Setup</dt><dd id="pos-regime">--</dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card hidden" id="orders-card">
+          <div class="card-head"><h2>Orders <span class="muted" id="ord-symbol"></span></h2><span class="badge" id="ord-mode">--</span></div>
+          <div class="ord-alert hidden" id="ord-alert"></div>
+          <dl class="rows">
+            <dt>Exchange position</dt><dd class="num" id="ord-pos">--</dd>
+            <dt>Fill / stop / target</dt><dd class="num" id="ord-levels">--</dd>
+            <dt>Unrealized</dt><dd class="num" id="ord-unreal">--</dd>
+            <dt>Realized P&amp;L</dt><dd class="num" id="ord-pnl">--</dd>
+            <dt>Fees paid</dt><dd class="num" id="ord-fees">--</dd>
+            <dt>Avg slippage</dt><dd class="num" id="ord-slip">--</dd>
+            <dt>Round trips</dt><dd class="num" id="ord-trades">--</dd>
+            <dt>Order size / loss limit</dt><dd class="num" id="ord-size">--</dd>
+          </dl>
+          <ul class="feed orders-log" id="ord-log"></ul>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2>Market State</h2><span class="badge" id="regime-badge">--</span></div>
+          <div class="meter">
+            <div class="meter-head"><span>ADX 14</span><span class="num" id="m-adx">--</span></div>
+            <div class="meter-track adx"><div class="meter-pin" id="m-adx-pin"></div><i style="left:40%"></i><i style="left:50%"></i></div>
+            <div class="meter-scale"><span>0</span><span>range &lt;20</span><span>trend &gt;25</span><span>50</span></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>RSI 14</span><span class="num" id="m-rsi">--</span></div>
+            <div class="meter-track rsi"><div class="meter-pin" id="m-rsi-pin"></div><i style="left:30%"></i><i style="left:70%"></i></div>
+            <div class="meter-scale"><span>0</span><span>30</span><span>70</span><span>100</span></div>
+          </div>
+          <dl class="rows">
+            <dt><span id="htf-label">HTF</span> trend (EMA50)</dt><dd id="m-htf">--</dd>
+            <dt>EMA 20 / 50</dt><dd id="m-ema">--</dd>
+            <dt>Price vs VWAP</dt><dd id="m-vwap">--</dd>
+            <dt>BB squeeze</dt><dd id="m-squeeze">--</dd>
+            <dt>Volume / MA20</dt><dd class="num" id="m-volratio">--</dd>
+            <dt>ATR 14</dt><dd class="num" id="m-atr">--</dd>
+          </dl>
+          <div class="patterns" id="m-patterns"></div>
+        </div>
+
+        <div class="card feed-card">
+          <div class="card-head"><h2>Activity</h2><span class="muted num" id="feed-sub"></span></div>
+          <ul class="feed" id="feed"></ul>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Closed Trades</h2><span class="muted" id="trades-sub"></span></div>
+      <div class="table-wrap">
+        <table class="trades">
+          <thead>
+            <tr>
+              <th>#</th><th>Side</th><th>Setup</th><th>Entry time</th><th class="r">Entry</th>
+              <th>Exit time</th><th class="r">Exit</th><th>Reason</th><th class="r">Bars</th>
+              <th class="r">Net %</th><th class="r">P&amp;L</th><th class="r">Equity</th>
+            </tr>
+          </thead>
+          <tbody id="trades-body"></tbody>
+        </table>
+        <div class="empty small hidden" id="trades-empty">No closed trades yet in this paper session.</div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span id="footer-mode">Paper trading</span>
+      <span class="num" id="params">--</span>
+      <span>Charts: TradingView Lightweight Charts&trade;</span>
+    </footer>
+  </main>
+
+  <script src="/static/vendor/lightweight-charts.standalone.production.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
